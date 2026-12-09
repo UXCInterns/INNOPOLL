@@ -12,6 +12,7 @@ const $ = (id) => document.getElementById(id);
 
 let currentUser = null;
 let sessions = [];
+let sessionParticipantCounts = {};
 let currentSession = null;
 let currentParticipants = [];
 let currentParticipantAnswerCounts = {};
@@ -55,6 +56,84 @@ const categorySettings = {
     score: "leadership-score"
   }
 };
+
+const INDUSTRIES = [
+  "Advertising & Marketing",
+  "Agriculture & Farming",
+  "Agritech",
+  "Arts & Culture",
+  "Automotive",
+  "Aviation & Aerospace",
+  "Banking",
+  "Biomedical Sciences",
+  "Biotechnology",
+  "Border Control & Immigration",
+  "Circular Economy",
+  "Community Services",
+  "Construction & Engineering",
+  "Consulting Services",
+  "Cosmetics",
+  "Cybersecurity",
+  "Defense & Security",
+  "Design, Fashion & Creative Industries",
+  "Digital & Technology",
+  "Diplomatic Services",
+  "E-commerce & Digital Platforms",
+  "Education",
+  "Education & Technology",
+  "Education (Higher)",
+  "Education (Primary & Secondary)",
+  "Energy & Resources",
+  "Environmental Services",
+  "Financial Services",
+  "Fintech",
+  "Fisheries & Aquaculture",
+  "Food & Beverage",
+  "Food Technology",
+  "Forestry",
+  "Healthcare & Medical",
+  "Industrial Engineering",
+  "Industry Associations & Chambers",
+  "Information Technology",
+  "Infrastructure & Utilities",
+  "Innovation & Enterprise",
+  "Insurance",
+  "Insurtech",
+  "Investment & Asset Management",
+  "Legal Services",
+  "Manufacturing (Chemical & Pharmaceutical)",
+  "Manufacturing (Electronics & Technology)",
+  "Manufacturing (Food, Beverage & FMCG)",
+  "Manufacturing (General)",
+  "Manufacturing (Marine & Offshore)",
+  "Maritime & Shipping",
+  "Media & Entertainment",
+  "Mining & Quarrying",
+  "Pharmaceutical",
+  "Professional Services",
+  "Public Administration",
+  "Public Health",
+  "Public Safety & Security",
+  "Public Services",
+  "Quantum Computing & Advanced Tech",
+  "Real Estate & Property",
+  "Research & Development",
+  "Research Institutions",
+  "Retail & Consumer",
+  "Science & Technology",
+  "Space Industry",
+  "Sports & Recreation",
+  "Sustainability & Climate",
+  "Telecommunications",
+  "Think Tanks",
+  "Tourism & Hospitality",
+  "Transformation",
+  "Transportation & Logistics",
+  "Utilities (Water, Electricity & Waste)",
+  "Welfare & Social Services",
+  "Wholesale & Distribution",
+  "Others"
+];
 
 const DEFAULT_QUESTIONS = [
   {
@@ -193,6 +272,146 @@ function getInitials(name) {
     .toUpperCase() || "F";
 }
 
+function setupIndustryCombobox(inputId, optionsId, isFilter = false) {
+  const input = $(inputId);
+  const optionsContainer = $(optionsId);
+  const wrapper = input.parentElement;
+
+  input.dataset.value = "";
+
+  function closeOptions() {
+    optionsContainer.classList.add("hidden");
+    input.setAttribute("aria-expanded", "false");
+  }
+
+  function openOptions() {
+    optionsContainer.classList.remove("hidden");
+    input.setAttribute("aria-expanded", "true");
+  }
+
+  function getOptions() {
+    const options = isFilter
+      ? [{ label: "All Industries", value: "" }, ...INDUSTRIES.map((industry) => ({
+          label: industry,
+          value: industry
+        }))]
+      : INDUSTRIES.map((industry) => ({
+          label: industry,
+          value: industry
+        }));
+
+    const query = input.value.trim().toLowerCase();
+
+    return options.filter((option) =>
+      option.label.toLowerCase().includes(query)
+    );
+  }
+
+  function renderOptions() {
+    const options = getOptions();
+
+    if (!options.length) {
+      optionsContainer.innerHTML =
+        `<div class="industry-empty">No matching industries found.</div>`;
+      openOptions();
+      return;
+    }
+
+    optionsContainer.innerHTML = options.map((option) => `
+      <button
+        type="button"
+        class="industry-option ${
+          input.dataset.value === option.value ? "selected" : ""
+        }"
+        role="option"
+        aria-selected="${input.dataset.value === option.value}"
+        data-industry-value="${escapeHTML(option.value)}"
+      >
+        ${escapeHTML(option.label)}
+      </button>
+    `).join("");
+
+    openOptions();
+  }
+
+  function setValue(value) {
+    const selectedValue = value || "";
+
+    input.dataset.value = selectedValue;
+    input.value = selectedValue || (isFilter ? "All Industries" : "");
+
+    closeOptions();
+  }
+
+  input.addEventListener("focus", renderOptions);
+
+  input.addEventListener("click", renderOptions);
+
+  input.addEventListener("input", () => {
+    input.dataset.value = "";
+
+    if (isFilter) {
+      currentSessionPage = 1;
+      renderSessions();
+    }
+
+    renderOptions();
+  });
+
+  optionsContainer.addEventListener("click", (event) => {
+    const option = event.target.closest("[data-industry-value]");
+    if (!option) return;
+
+    const value = option.dataset.industryValue;
+    setValue(value);
+
+    if (isFilter) {
+      currentSessionPage = 1;
+      renderSessions();
+    }
+  });
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeOptions();
+      return;
+    }
+
+    if (event.key === "Enter") {
+      const firstOption = optionsContainer.querySelector(
+        "[data-industry-value]"
+      );
+
+      if (firstOption && !optionsContainer.classList.contains("hidden")) {
+        event.preventDefault();
+        firstOption.click();
+      }
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!wrapper.contains(event.target)) {
+      closeOptions();
+    }
+  });
+
+  return {
+    setValue,
+    getValue: () => input.dataset.value || ""
+  };
+}
+
+const editorIndustryControl = setupIndustryCombobox(
+  "editor-industry",
+  "editor-industry-options"
+);
+
+const industryFilterControl = setupIndustryCombobox(
+  "industry-filter",
+  "industry-filter-options",
+  true
+);
+
 function showPage(pageId, breadcrumb) {
   pages.forEach((id) => $(id).classList.add("hidden"));
   $(pageId).classList.remove("hidden");
@@ -207,6 +426,13 @@ function showDashboard() {
 }
 
 function showApp(user) {
+  if (
+    currentUser?.id === user.id &&
+    !$("app-screen").classList.contains("hidden")
+  ) {
+    return;
+  }
+
   currentUser = user;
   $("login-screen").classList.add("hidden");
   $("app-screen").classList.remove("hidden");
@@ -290,7 +516,7 @@ db.auth.onAuthStateChange((event, session) => {
 // =========================================================
 
 async function loadSessions() {
-  const user = await getUser();
+  const user = currentUser || await getUser();
 
   if (!user) {
     showLogin();
@@ -298,8 +524,9 @@ async function loadSessions() {
   }
 
   setMessage("sessions-message", "Loading sessions...");
+
   $("sessions-table-body").innerHTML =
-    `<tr><td colspan="7" class="empty-table">Loading sessions...</td></tr>`;
+    `<tr><td colspan="8" class="empty-table">Loading sessions...</td></tr>`;
 
   const { data, error } = await db.from("sessions")
     .select("*")
@@ -309,12 +536,42 @@ async function loadSessions() {
     console.error(error);
     setMessage("sessions-message", "Unable to load sessions. Please refresh.");
     $("sessions-table-body").innerHTML =
-      `<tr><td colspan="7" class="empty-table">Unable to load sessions.</td></tr>`;
+      `<tr><td colspan="8" class="empty-table">Unable to load sessions.</td></tr>`;
     return;
   }
 
   sessions = data || [];
-  await loadGlobalSessionCount();
+
+  const sessionIds = sessions.map((session) => session.id);
+
+  const [countResult, participantsResult] = await Promise.all([
+    db.rpc("get_total_sessions_count"),
+
+    sessionIds.length
+      ? db.from("participants")
+          .select("session_id")
+          .in("session_id", sessionIds)
+      : Promise.resolve({ data: [], error: null })
+  ]);
+
+  if (countResult.error) {
+    console.error("Unable to load global session count:", countResult.error);
+    $("total-sessions").textContent = "—";
+  } else {
+    $("total-sessions").textContent = countResult.data ?? 0;
+  }
+
+  sessionParticipantCounts = {};
+
+  if (participantsResult.error) {
+    console.error("Unable to load participant counts:", participantsResult.error);
+  } else {
+    (participantsResult.data || []).forEach((participant) => {
+      sessionParticipantCounts[participant.session_id] =
+        (sessionParticipantCounts[participant.session_id] || 0) + 1;
+    });
+  }
+
   await renderSessions();
 }
 
@@ -331,23 +588,27 @@ async function loadGlobalSessionCount() {
   metric.textContent = data ?? 0;
 }
 
-
 async function renderSessions() {
   const search = $("session-search").value.trim().toLowerCase();
   const filter = $("session-filter").value;
+  const selectedIndustry = industryFilterControl.getValue();
 
   const filtered = sessions.filter((session) => {
     const status = getSessionStatus(session);
 
     const matchesSearch =
       (session.session_name || "").toLowerCase().includes(search) ||
-      (session.room_code || "").toLowerCase().includes(search);
+      (session.room_code || "").toLowerCase().includes(search) ||
+      (session.industry || "").toLowerCase().includes(search);
 
     const matchesFilter = filter === "all" ||
       (filter === "ongoing" && status === "ongoing") ||
       (filter === "ended" && status === "ended");
 
-    return matchesSearch && matchesFilter;
+    const matchesIndustry = !selectedIndustry ||
+      session.industry === selectedIndustry;
+
+    return matchesSearch && matchesFilter && matchesIndustry;
   });
 
   const totalPages = Math.max(
@@ -363,23 +624,7 @@ async function renderSessions() {
     startIndex + SESSIONS_PER_PAGE
   );
 
-  const sessionIds = sessions.map((session) => session.id);
-  const participantCounts = {};
-
-  if (sessionIds.length) {
-    const { data, error } = await db.from("participants")
-      .select("session_id")
-      .in("session_id", sessionIds);
-
-    if (!error) {
-      (data || []).forEach((participant) => {
-        participantCounts[participant.session_id] =
-          (participantCounts[participant.session_id] || 0) + 1;
-      });
-    } else {
-      console.error("Unable to load participant counts:", error);
-    }
-  }
+  const participantCounts = sessionParticipantCounts;
 
   $("ongoing-sessions").textContent =
     sessions.filter((session) => getSessionStatus(session) === "ongoing").length;
@@ -388,9 +633,9 @@ async function renderSessions() {
     Object.values(participantCounts).reduce((sum, count) => sum + count, 0);
 
   if (!filtered.length) {
-    $("sessions-table-body").innerHTML = `<tr><td colspan="7" class="empty-table">${
+    $("sessions-table-body").innerHTML = `<tr><td colspan="8" class="empty-table">${
       sessions.length
-        ? "No sessions match your search."
+        ? "No sessions match your search or filters."
         : "You haven't created any sessions yet. Create your first session to get started."
     }</td></tr>`;
 
@@ -402,36 +647,67 @@ async function renderSessions() {
   $("sessions-table-body").innerHTML = paginatedSessions.map((session) => {
     const status = getSessionStatus(session);
     const count = participantCounts[session.id] || 0;
-    const createdDate = session.created_at ? formatDateTime(session.created_at) : "—";
+
+    const createdDate = session.created_at
+      ? new Date(session.created_at).toLocaleDateString("en-SG", {
+          timeZone: "Asia/Singapore",
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        })
+      : "—";
+
     const creatorName = session.created_by_name || "Unknown";
 
     return `
       <tr>
-        <td><div class="session-name-cell"><strong>${escapeHTML(session.session_name)}</strong></div></td>
+        <td>
+          <div class="session-name-cell">
+            <strong>${escapeHTML(session.session_name)}</strong>
+          </div>
+        </td>
+
+        <td>${escapeHTML(session.industry || "—")}</td>
+
         <td>${escapeHTML(createdDate)}</td>
-        <td><span class="room-code">${escapeHTML(session.room_code || "—")}</span></td>
+
+        <td>
+          <span class="room-code">${escapeHTML(session.room_code || "—")}</span>
+        </td>
+
         <td>${count}</td>
-        <td><span class="status-pill ${status === "ongoing" ? "active" : ""}">${status === "ongoing" ? "Ongoing" : "Ended"}</span></td>
+
+        <td>
+          <span class="status-pill ${status === "ongoing" ? "active" : ""}">
+            ${status === "ongoing" ? "Ongoing" : "Ended"}
+          </span>
+        </td>
+
         <td>
           <span class="creator-cell">
             <span class="creator-avatar">${escapeHTML(getInitials(creatorName))}</span>
             <span class="creator-name">${escapeHTML(creatorName)}</span>
           </span>
         </td>
+
         <td>
           <div class="action-buttons">
             <button type="button" class="table-action" data-action="analytics" data-id="${escapeHTML(session.id)}" title="View analytics" aria-label="View analytics">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="M8 16v-5M12 16V7M16 16v-8"/></svg>
             </button>
+
             <button type="button" class="table-action" data-action="participants" data-id="${escapeHTML(session.id)}" title="View participants" aria-label="View participants">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             </button>
+
             <button type="button" class="table-action" data-action="qr" data-id="${escapeHTML(session.id)}" title="View QR code" aria-label="View QR code">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v2M14 20h2M19 19h2v2h-2z"/></svg>
             </button>
+
             <button type="button" class="table-action" data-action="edit" data-id="${escapeHTML(session.id)}" title="Edit session" aria-label="Edit session">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
             </button>
+
             <button type="button" class="table-action danger" data-action="delete" data-id="${escapeHTML(session.id)}" title="Delete session" aria-label="Delete session">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>
             </button>
@@ -568,6 +844,7 @@ $("create-session-button").addEventListener("click", () => openEditor());
 
 function resetEditor() {
   $("session-form").reset();
+  editorIndustryControl.setValue("");
   $("questions-editor").replaceChildren();
 
   setMessage("editor-error", "");
@@ -641,7 +918,9 @@ function updateQuestionNumbers() {
   });
 }
 
-$("add-question-button").addEventListener("click", () => addQuestionEditor());
+$("add-question-button").addEventListener("click", () => {
+  addQuestionEditor();
+});
 
 async function openEditor(session = null) {
   editorMode = session ? "edit" : "create";
@@ -651,11 +930,15 @@ async function openEditor(session = null) {
 
   $("editor-heading").textContent = session ? "Edit Session" : "Create Session";
   $("save-session-button").textContent = session ? "Save Changes" : "Create Session";
+  showPage("editor-page", session ? "Edit Session" : "Create Session");
 
   if (session) {
     $("editor-session-name").value = session.session_name || "";
     $("editor-start-date").value = session.start_date || getTodayString();
     $("editor-end-date").value = session.end_date || addDays(getTodayString(), 7);
+    setMessage("questions-message", "Loading survey questions...");
+
+    editorIndustryControl.setValue(session.industry || "");
 
     const { data: participants, error: participantError } = await db.from("participants")
       .select("id")
@@ -680,6 +963,7 @@ async function openEditor(session = null) {
     }
 
     currentQuestions = questions || [];
+    setMessage("questions-message", "");
     currentQuestions.forEach((question) => addQuestionEditor(question));
 
     if (hasParticipants) {
@@ -697,8 +981,6 @@ async function openEditor(session = null) {
     $("add-question-button").disabled = false;
     DEFAULT_QUESTIONS.forEach((question) => addQuestionEditor(question));
   }
-
-  showPage("editor-page", session ? "Edit Session" : "Create Session");
 }
 
 $("cancel-editor-button").addEventListener("click", showDashboard);
@@ -729,11 +1011,18 @@ $("session-form").addEventListener("submit", async (event) => {
   const sessionName = $("editor-session-name").value.trim();
   const startDate = $("editor-start-date").value;
   const endDate = $("editor-end-date").value;
+  const industry = editorIndustryControl.getValue();
 
   const restoreButton = () => {
     button.disabled = false;
     button.textContent = editorMode === "edit" ? "Save Changes" : "Create Session";
   };
+
+  if (!industry) {
+  setMessage("editor-error", "Please search for and select an industry.");
+  restoreButton();
+  return;
+  }
 
   if (endDate < startDate) {
     setMessage("editor-error", "End date cannot be earlier than the start date.");
@@ -771,6 +1060,7 @@ $("session-form").addEventListener("submit", async (event) => {
     const { data, error } = await db.from("sessions").insert({
       organisation_name: sessionName,
       session_name: sessionName,
+      industry: industry,
       start_date: startDate,
       end_date: endDate,
       room_code: generateRoomCode(),
@@ -807,6 +1097,7 @@ $("session-form").addEventListener("submit", async (event) => {
     const { data, error } = await db.from("sessions").update({
       organisation_name: sessionName,
       session_name: sessionName,
+      industry: industry,
       start_date: startDate,
       end_date: endDate
     }).eq("id", editingSessionId).select().single();
@@ -1505,16 +1796,65 @@ document.querySelectorAll(".export-chart").forEach((button) => {
 });
 
 // =========================================================
-// EXPORT ALL CHARTS
+// EXPORT ALL CHARTS AS ONE COMBINED PNG
 // =========================================================
 
-$("export-all-button").addEventListener("click", async () => {
-  const keys = Object.keys(categorySettings);
+function createCombinedChartExportCanvas() {
+  const keys = ["culture", "practices", "leadership"];
 
-  for (const key of keys) {
-    await exportChart(key);
-    await new Promise((resolve) => setTimeout(resolve, 350));
+  const chartCanvases = keys.map((key) => createChartExportCanvas(key));
+
+  if (chartCanvases.some((canvas) => !canvas)) {
+    return null;
   }
+
+  const chartWidth = 960;
+  const chartHeight = 880;
+
+  const combinedCanvas = document.createElement("canvas");
+  combinedCanvas.width = chartWidth;
+  combinedCanvas.height = chartHeight * chartCanvases.length;
+
+  const context = combinedCanvas.getContext("2d");
+
+  context.fillStyle = "#ffffff";
+  context.fillRect(
+    0,
+    0,
+    combinedCanvas.width,
+    combinedCanvas.height
+  );
+
+  chartCanvases.forEach((canvas, index) => {
+    context.drawImage(
+      canvas,
+      0,
+      index * chartHeight,
+      chartWidth,
+      chartHeight
+    );
+  });
+
+  return combinedCanvas;
+}
+
+$("export-all-button").addEventListener("click", () => {
+  const canvas = createCombinedChartExportCanvas();
+
+  if (!canvas) {
+    setMessage("analytics-message", "Unable to generate the combined charts. Please try again.");
+    return;
+  }
+
+  downloadDataUrl(
+    canvas.toDataURL("image/png"),
+    "innopoll-all-readiness-charts.png"
+  );
+
+  setMessage(
+    "analytics-message",
+    "All three charts exported together as one PNG."
+  );
 });
 
 // =========================================================
