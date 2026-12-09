@@ -24,6 +24,9 @@ let modalAction = null;
 let countdownInterval = null;
 let participantUrl = "";
 
+const SESSIONS_PER_PAGE = 10;
+let currentSessionPage = 1;
+
 const pages = ["sessions-page", "editor-page", "qr-page", "analytics-page", "participants-page"];
 
 const categorySettings = {
@@ -328,6 +331,7 @@ async function loadGlobalSessionCount() {
   metric.textContent = data ?? 0;
 }
 
+
 async function renderSessions() {
   const search = $("session-search").value.trim().toLowerCase();
   const filter = $("session-filter").value;
@@ -345,6 +349,19 @@ async function renderSessions() {
 
     return matchesSearch && matchesFilter;
   });
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filtered.length / SESSIONS_PER_PAGE)
+  );
+
+  currentSessionPage = Math.min(currentSessionPage, totalPages);
+
+  const startIndex = (currentSessionPage - 1) * SESSIONS_PER_PAGE;
+  const paginatedSessions = filtered.slice(
+    startIndex,
+    startIndex + SESSIONS_PER_PAGE
+  );
 
   const sessionIds = sessions.map((session) => session.id);
   const participantCounts = {};
@@ -377,12 +394,12 @@ async function renderSessions() {
         : "You haven't created any sessions yet. Create your first session to get started."
     }</td></tr>`;
 
+    renderSessionsPagination(totalPages);
     setMessage("sessions-message", "");
     return;
   }
 
-  // FIX: Define session-specific values inside the map callback.
-  $("sessions-table-body").innerHTML = filtered.map((session) => {
+  $("sessions-table-body").innerHTML = paginatedSessions.map((session) => {
     const status = getSessionStatus(session);
     const count = participantCounts[session.id] || 0;
     const createdDate = session.created_at ? formatDateTime(session.created_at) : "—";
@@ -423,7 +440,71 @@ async function renderSessions() {
       </tr>`;
   }).join("");
 
+  renderSessionsPagination(totalPages);
+
   setMessage("sessions-message", `${filtered.length} session(s) found.`);
+}
+
+function renderSessionsPagination(totalPages) {
+  const container = $("sessions-pagination");
+  if (!container) return;
+
+  let pageNumbers = [];
+
+  if (totalPages <= 5) {
+    pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
+  } else {
+    pageNumbers = [1];
+
+    if (currentSessionPage > 3) {
+      pageNumbers.push("...");
+    }
+
+    const start = Math.max(2, currentSessionPage - 1);
+    const end = Math.min(totalPages - 1, currentSessionPage + 1);
+
+    for (let page = start; page <= end; page++) {
+      pageNumbers.push(page);
+    }
+
+    if (currentSessionPage < totalPages - 2) {
+      pageNumbers.push("...");
+    }
+
+    pageNumbers.push(totalPages);
+  }
+
+  container.innerHTML = `
+    <button
+      type="button"
+      class="pagination-button"
+      data-pagination-action="previous"
+      ${currentSessionPage === 1 ? "disabled" : ""}
+    >
+      <span aria-hidden="true">←</span> Previous
+    </button>
+
+    <div class="pagination-pages">
+      ${pageNumbers.map((page) => page === "..."
+        ? `<span class="pagination-ellipsis">…</span>`
+        : `<button
+            type="button"
+            class="pagination-page ${page === currentSessionPage ? "active" : ""}"
+            data-page="${page}"
+            ${page === currentSessionPage ? 'aria-current="page"' : ""}
+          >${page}</button>`
+      ).join("")}
+    </div>
+
+    <button
+      type="button"
+      class="pagination-button"
+      data-pagination-action="next"
+      ${currentSessionPage === totalPages ? "disabled" : ""}
+    >
+      Next <span aria-hidden="true">→</span>
+    </button>
+  `;
 }
 
 $("sessions-table-body").addEventListener("click", async (event) => {
@@ -442,9 +523,42 @@ $("sessions-table-body").addEventListener("click", async (event) => {
   else if (action === "delete") confirmDeleteSession(session);
 });
 
+$("sessions-pagination").addEventListener("click", async (event) => {
+  const pageButton = event.target.closest("[data-page]");
+  const actionButton = event.target.closest("[data-pagination-action]");
+
+  if (pageButton) {
+    currentSessionPage = Number(pageButton.dataset.page);
+    await renderSessions();
+    return;
+  }
+
+  if (actionButton) {
+    if (actionButton.disabled) return;
+
+    if (actionButton.dataset.paginationAction === "previous") {
+      currentSessionPage = Math.max(1, currentSessionPage - 1);
+    } else if (actionButton.dataset.paginationAction === "next") {
+      currentSessionPage += 1;
+    }
+
+    await renderSessions();
+  }
+});
+
+
 $("refresh-button").addEventListener("click", loadSessions);
-$("session-search").addEventListener("input", renderSessions);
-$("session-filter").addEventListener("change", renderSessions);
+
+$("session-search").addEventListener("input", () => {
+  currentSessionPage = 1;
+  renderSessions();
+});
+
+$("session-filter").addEventListener("change", () => {
+  currentSessionPage = 1;
+  renderSessions();
+});
+
 
 // =========================================================
 // CREATE / EDIT SESSION
