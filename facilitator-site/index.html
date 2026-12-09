@@ -139,19 +139,35 @@
 
           <div class="table-toolbar">
             <div class="search-box">
-              <span class="search-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <circle cx="10.8" cy="10.8" r="6.8"></circle>
-                  <path d="m16 16 4.2 4.2"></path>
-                </svg>
-              </span>
               <input id="session-search" type="search" placeholder="Search sessions..." />
             </div>
-            <select id="session-filter" class="filter-select">
-              <option value="all">All sessions</option>
-              <option value="ongoing">Ongoing</option>
-              <option value="ended">Ended</option>
-            </select>
+
+            <div class="session-filters">
+              <select id="session-filter" class="filter-select">
+                <option value="all">All sessions</option>
+                <option value="ongoing">Ongoing</option>
+                <option value="ended">Ended</option>
+              </select>
+
+              <div class="industry-combobox industry-filter-combobox">
+                <input
+                  id="industry-filter"
+                  class="filter-select industry-combobox-input"
+                  type="text"
+                  value="All Industries"
+                  placeholder="Filter by industry..."
+                  autocomplete="off"
+                  role="combobox"
+                  aria-expanded="false"
+                  aria-controls="industry-filter-options"
+                />
+                <div
+                  id="industry-filter-options"
+                  class="industry-options hidden"
+                  role="listbox"
+                ></div>
+              </div>
+            </div>
           </div>
 
           <p id="sessions-message" class="message-text" aria-live="polite"></p>
@@ -161,6 +177,7 @@
               <thead>
                 <tr>
                   <th>Session Name</th>
+                  <th>Industry</th>
                   <th>Date Created</th>
                   <th>Room Code</th>
                   <th>Participants</th>
@@ -170,7 +187,7 @@
                 </tr>
               </thead>
               <tbody id="sessions-table-body">
-                <tr><td colspan="7" class="empty-table">Loading sessions...</td></tr>
+                <tr><td colspan="8" class="empty-table">Loading sessions...</td></tr>
               </tbody>
             </table>
           </div>
@@ -188,15 +205,47 @@
           </div>
         </div>
 
-        <div class="editor-layout">
-          <section class="content-panel editor-details">
-            <h2>Session Details</h2>
-            <p class="muted">Provide the basic information for your survey.</p>
+        <form id="session-form" class="stack-form session-editor-form">
 
-            <form id="session-form" class="stack-form">
+          <div class="session-editor-layout">
+
+            <!-- LEFT: SESSION DETAILS -->
+            <div class="session-details-panel">
+              <div class="form-section-header">
+                <div>
+                  <h3>Session Details</h3>
+                  <p class="muted">Set up the basic information for your session.</p>
+                </div>
+              </div>
+
               <label for="editor-session-name">Session Name</label>
-              <input id="editor-session-name" type="text" maxlength="120"
-                placeholder="e.g. Innovation Workshop" required />
+              <input
+                id="editor-session-name"
+                type="text"
+                maxlength="120"
+                placeholder="e.g. Innovation Workshop"
+                required
+              />
+
+              <!-- Industry selector -->
+              <label for="editor-industry">Industry</label>
+              <div class="industry-combobox" id="editor-industry-combobox">
+                <input
+                  id="editor-industry"
+                  type="text"
+                  placeholder="Search and select an industry..."
+                  autocomplete="off"
+                  required
+                  role="combobox"
+                  aria-expanded="false"
+                  aria-controls="editor-industry-options"
+                />
+                <div
+                  id="editor-industry-options"
+                  class="industry-options hidden"
+                  role="listbox"
+                ></div>
+              </div>
 
               <div class="date-grid">
                 <div>
@@ -211,31 +260,50 @@
 
               <p id="editor-error" class="error-message" role="alert"></p>
 
-              <div class="form-actions">
-                <button id="cancel-editor-button" class="secondary-button" type="button">
-                  Cancel
-                </button>
-                <button id="save-session-button" class="primary-button" type="submit">
-                  Create Session
-                </button>
-              </div>
-            </form>
-          </section>
+              <div class="form-actions session-editor-actions">
+              <button
+                id="cancel-editor-button"
+                class="secondary-button"
+                type="button"
+              >
+                Cancel
+              </button>
 
-          <section class="content-panel questions-panel">
-            <div class="panel-heading">
-              <div>
-                <h2>Questions</h2>
-                <p class="muted">Customise the questions and statements in your survey.</p>
-              </div>
+              <button
+                id="save-session-button"
+                class="primary-button"
+                type="submit"
+              >
+                Create Session
+              </button>
             </div>
-            <div id="questions-editor" class="questions-editor"></div>
-            <button id="add-question-button" class="add-question-button" type="button">
-              ＋ Add Question
-            </button>
-            <p id="questions-message" class="message-text"></p>
-          </section>
-        </div>
+          </div>
+
+            <!-- RIGHT: SURVEY QUESTIONS -->
+            <div class="survey-questions-panel">
+              <div class="form-section-header">
+                <div>
+                  <h3>Survey Questions</h3>
+                  <p class="muted">
+                    Manage the questions used in this Innovation Readiness Poll.
+                  </p>
+                </div>
+              </div>
+
+              <p id="questions-message" class="form-message"></p>
+
+              <div id="questions-editor"></div>
+
+              <button
+                type="button"
+                id="add-question-button"
+                class="secondary-button"
+              >
+                + Add Question
+              </button>
+            </div>
+          </div>
+        </form>
       </section>
 
       <!-- QR CODE / SESSION DETAILS -->
