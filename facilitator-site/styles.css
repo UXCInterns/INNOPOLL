@@ -60,11 +60,24 @@ h3 { margin-bottom: 7px; font-size: 1rem; }
 .login-brand { display: flex; align-items: center; gap: 11px; margin-bottom: 38px; font-size: 1rem; font-weight: 800; letter-spacing: .1em; }
 .brand-mark { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 10px; background: var(--green); color: white; font-size: 1.2rem; font-weight: 850; }
 .login-card > .muted { margin-bottom: 25px; }
+
+/* LOGIN / REGISTRATION SWITCH */
+.auth-switch { margin: 22px 0 0; color: var(--muted); font-size: .84rem; text-align: center; }
+.auth-switch-button { padding: 0; border: 0; background: transparent; color: #8db8ff; font: inherit; font-weight: 700; cursor: pointer; }
+.auth-switch-button:hover { color: white; text-decoration: underline; }
+
 .stack-form { display: grid; gap: 10px; }
 .stack-form label { margin-top: 9px; color: #cbd5e1; font-size: .86rem; font-weight: 650; }
 .stack-form input,.stack-form select,.stack-form textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #394960; border-radius: 8px; outline: none; background: #101a2b; color: white; }
 .stack-form input:focus,.stack-form select:focus,.stack-form textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgb(67 135 245 / 15%); }
 .stack-form input::placeholder,.stack-form textarea::placeholder { color: #718096; }
+
+/* PASSWORD VISIBILITY TOGGLE */
+.password-field { position: relative; width: 100%; }
+.password-field input { padding-right: 48px; }
+.password-toggle { position: absolute; top: 50%; right: 12px; display: grid; width: 28px; height: 28px; place-items: center; padding: 0; transform: translateY(-50%); border: 0; background: transparent; color: #8292a9; cursor: pointer; }
+.password-toggle:hover { color: white; }
+.password-toggle svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* APPLICATION LAYOUT */
 .app-screen { display: flex; min-height: 100vh; }

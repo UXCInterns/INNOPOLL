@@ -247,15 +247,9 @@ function getQuestionStatements(question) {
     .filter(Boolean);
 }
 
+
 function getProfileName(user = currentUser) {
-  const metadata = user?.user_metadata || {};
-  return metadata.username ||
-    metadata.user_name ||
-    metadata.preferred_username ||
-    metadata.full_name ||
-    metadata.name ||
-    user?.email?.split("@")[0] ||
-    "Facilitator";
+  return user?.email?.split("@")[0] || "Facilitator";
 }
 
 function getProfileImage(user = currentUser) {
@@ -452,6 +446,8 @@ function showApp(user) {
 
 function showLogin() {
   currentUser = null;
+  $("login-view").classList.remove("hidden");
+  $("register-view").classList.add("hidden");
   $("login-screen").classList.remove("hidden");
   $("app-screen").classList.add("hidden");
   stopCountdown();
@@ -466,17 +462,71 @@ async function getUser() {
   return data.user;
 }
 
+
 // =========================================================
 // AUTHENTICATION
 // =========================================================
 
+
+// Password visibility toggle
+document.querySelectorAll(".password-toggle").forEach((button) => {
+  button.addEventListener("click", () => {
+    const input = $(button.dataset.passwordTarget);
+    const isVisible = input.type === "text";
+
+    input.type = isVisible ? "password" : "text";
+
+    button.setAttribute(
+      "aria-label",
+      isVisible ? "Show password" : "Hide password"
+    );
+
+    button.setAttribute("aria-pressed", String(!isVisible));
+
+    button.innerHTML = isVisible
+      ? `
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+      `
+      : `
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 3l18 18"></path>
+          <path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.4 17.4 0 0 1-4 4.8"></path>
+          <path d="M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.3 3.3-.7"></path>
+        </svg>
+      `;
+  });
+});
+
+// Switch between login and registration views
+$("show-register-button").addEventListener("click", () => {
+  $("login-view").classList.add("hidden");
+  $("register-view").classList.remove("hidden");
+
+  setMessage("login-error", "");
+  setMessage("signup-error", "");
+  $("signup-message").textContent = "";
+});
+
+$("show-login-button").addEventListener("click", () => {
+  $("register-view").classList.add("hidden");
+  $("login-view").classList.remove("hidden");
+
+  setMessage("login-error", "");
+  setMessage("signup-error", "");
+  $("signup-message").textContent = "";
+});
+
+// Existing user login
 $("login-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   setMessage("login-error", "");
 
   const button = $("login-button");
   button.disabled = true;
-  button.textContent = "Signing in...";
+  button.textContent = "Logging in...";
 
   const { data, error } = await db.auth.signInWithPassword({
     email: $("login-email").value.trim(),
@@ -484,21 +534,86 @@ $("login-form").addEventListener("submit", async (event) => {
   });
 
   button.disabled = false;
-  button.textContent = "Sign in";
+  button.textContent = "Log in";
 
   if (error) {
-    setMessage("login-error", "Sign-in failed. Please check your email and password.");
+    setMessage(
+      "login-error",
+      "Login failed. Please check your email and password. If you just registered, make sure you have verified your email."
+    );
     return;
   }
 
   showApp(data.user);
 });
 
+// New facilitator registration
+$("register-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  setMessage("signup-error", "");
+  $("signup-message").textContent = "";
+
+  const email = $("register-email").value.trim();
+  const password = $("register-password").value;
+  const confirmPassword = $("register-confirm-password").value;
+
+  if (password !== confirmPassword) {
+    setMessage("signup-error", "Your passwords do not match.");
+    return;
+  }
+
+  const button = $("register-button");
+  button.disabled = true;
+  button.textContent = "Creating account...";
+
+  const { data, error } = await db.auth.signUp({
+    email,
+    password
+  });
+
+  button.disabled = false;
+  button.textContent = "Create account";
+
+  if (error) {
+    setMessage(
+      "signup-error",
+      "We couldn't complete registration. Please check your details and try again. If you already have an account, you can log in instead."
+    );
+    return;
+  }
+
+  // Do not leave the user logged in after registration.
+  if (data.session) {
+    await db.auth.signOut();
+  }
+
+  // Clear the registration form.
+  $("register-form").reset();
+
+  // Return to the login screen.
+  $("register-view").classList.add("hidden");
+  $("login-view").classList.remove("hidden");
+
+  // Carry the email address over to the login form.
+  $("login-email").value = email;
+  $("login-password").value = "";
+
+  // Show a confirmation message.
+  $("login-status").textContent =
+    "Your account has been created. Please log in using your email address and password.";
+
+  // Clear any previous login error.
+  setMessage("login-error", "");
+});
+
+// Log out
 $("sign-out-button").addEventListener("click", async () => {
   await db.auth.signOut();
   showLogin();
 });
 
+// Existing dashboard navigation
 $("home-brand").addEventListener("click", (event) => {
   event.preventDefault();
   showDashboard();
@@ -506,9 +621,13 @@ $("home-brand").addEventListener("click", (event) => {
 
 $("nav-sessions").addEventListener("click", showDashboard);
 
+// Keep the interface in sync with Supabase authentication
 db.auth.onAuthStateChange((event, session) => {
-  if (session?.user) showApp(session.user);
-  else if (event === "SIGNED_OUT") showLogin();
+  if (session?.user) {
+    showApp(session.user);
+  } else if (event === "SIGNED_OUT") {
+    showLogin();
+  }
 });
 
 // =========================================================
