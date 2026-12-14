@@ -17,35 +17,154 @@
 
 <body class="dashboard-body">
 
-  <!-- LOGIN -->
-  <main id="login-screen" class="login-screen">
-    <section class="login-card">
-      <div class="login-brand">
-        <span class="brand-mark">I</span>
-        <span>INNOPOLL</span>
+
+<!-- LOGIN -->
+<main id="login-screen" class="login-screen">
+  <!-- EXISTING USER LOGIN -->
+  <section id="login-view" class="login-card">
+    <div class="login-brand">
+      <span class="brand-mark">I</span>
+      <span>INNOPOLL</span>
+    </div>
+
+    <p class="eyebrow">FACILITATOR ACCESS</p>
+    <h1>Welcome back</h1>
+    <p class="muted">Log in to access the UXC Workspace and manage your innovation readiness sessions.</p>
+
+    <form id="login-form" class="stack-form">
+      <label for="login-email">Email address</label>
+      <input
+        id="login-email"
+        type="email"
+        autocomplete="username"
+        placeholder="Enter your email"
+        required
+      />
+
+      <label for="login-password">Password</label>
+      <div class="password-field">
+        <input
+          id="login-password"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Enter your password"
+          required
+        />
+        <button
+          class="password-toggle"
+          type="button"
+          data-password-target="login-password"
+          aria-label="Show password"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </button>
       </div>
 
-      <p class="eyebrow">FACILITATOR ACCESS</p>
-      <h1>Welcome back</h1>
-      <p class="muted">Sign in to manage your innovation readiness sessions.</p>
+      <p id="login-error" class="error-message" role="alert"></p>
+      <p id="login-status" class="message-text" role="status"></p>
 
-      <form id="login-form" class="stack-form">
-        <label for="login-email">Email address</label>
-        <input id="login-email" type="email" autocomplete="username"
-          placeholder="Enter your email" required />
+      <button id="login-button" class="primary-button full-width" type="submit">
+        Log in
+      </button>
+    </form>
 
-        <label for="login-password">Password</label>
-        <input id="login-password" type="password" autocomplete="current-password"
-          placeholder="Enter your password" required />
+    <p class="auth-switch">
+      Don't have an account?
+      <button id="show-register-button" class="auth-switch-button" type="button">
+        Sign in
+      </button>
+    </p>
+  </section>
 
-        <p id="login-error" class="error-message" role="alert"></p>
+  <!-- NEW USER REGISTRATION -->
+  <section id="register-view" class="login-card hidden">
+    <div class="login-brand">
+      <span class="brand-mark">I</span>
+      <span>INNOPOLL</span>
+    </div>
 
-        <button id="login-button" class="primary-button full-width" type="submit">
-          Sign in
+    <p class="eyebrow">CREATE AN ACCOUNT</p>
+    <h1>Welcome to UXC</h1>
+    <p class="muted">Create your facilitator account to access the UXC Workspace.</p>
+
+    <form id="register-form" class="stack-form">
+      <label for="register-email">Email address</label>
+      <input
+        id="register-email"
+        type="email"
+        autocomplete="email"
+        placeholder="Enter your email"
+        required
+      />
+
+      <label for="register-password">Password</label>
+      <div class="password-field">
+        <input
+          id="register-password"
+          type="password"
+          autocomplete="new-password"
+          placeholder="Create a password"
+          minlength="6"
+          required
+        />
+        <button
+          class="password-toggle"
+          type="button"
+          data-password-target="register-password"
+          aria-label="Show password"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
         </button>
-      </form>
-    </section>
-  </main>
+      </div>
+
+      <label for="register-confirm-password">Confirm password</label>
+      <div class="password-field">
+        <input
+          id="register-confirm-password"
+          type="password"
+          autocomplete="new-password"
+          placeholder="Re-enter your password"
+          minlength="6"
+          required
+        />
+        <button
+          class="password-toggle"
+          type="button"
+          data-password-target="register-confirm-password"
+          aria-label="Show password"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </button>
+      </div>
+
+      <p id="signup-error" class="error-message" role="alert"></p>
+      <p id="signup-message" class="message-text" role="status"></p>
+
+      <button id="register-button" class="primary-button full-width" type="submit">
+        Create account
+      </button>
+    </form>
+
+    <p class="auth-switch">
+      Already have an account?
+      <button id="show-login-button" class="auth-switch-button" type="button">
+        Log in
+      </button>
+    </p>
+  </section>
+</main>
 
   <!-- APPLICATION -->
   <div id="app-screen" class="app-screen hidden">
