@@ -701,9 +701,6 @@ $("sign-out-button").addEventListener("click", async () => {
 // DASHBOARD NAVIGATION
 // =========================================================
 
-// Return to the INNOPOLL sessions dashboard.
-$("nav-sessions").addEventListener("click", showDashboard);
-
 // Keep the interface in sync with Supabase authentication
 db.auth.onAuthStateChange((event, session) => {
   if (session?.user) {
