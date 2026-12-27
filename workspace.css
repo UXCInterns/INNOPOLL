@@ -1,0 +1,1138 @@
+
+/* ============================================================
+   UXC WORKSPACE
+   FILE: workspace.css
+   THEME: INNOPOLL DARK NAVY / SLATE
+   ============================================================ */
+
+:root {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #f3f4f6;
+  background: #111827;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --background: #111827;
+  --sidebar: #0b1220;
+  --surface: #172235;
+  --surface-light: #1d2a40;
+  --surface-hover: #26364f;
+  --line: #2c3a50;
+  --text: #f3f4f6;
+  --muted: #9aa8bb;
+  --blue: #4387f5;
+  --blue-hover: #3475df;
+  --green: #24b47e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ============================================================
+   GLOBAL ELEMENTS
+   ============================================================ */
+
+.eyebrow {
+  margin: 0 0 9px;
+  color: #8193ad;
+  font-size: 0.69rem;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ============================================================
+   LOGIN AND REGISTRATION
+   ============================================================ */
+
+.login-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 0%, #1c3151 0%, transparent 55%), var(--background);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 38px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--surface);
+  box-shadow: 0 25px 70px rgb(0 0 0 / 20%);
+}
+
+.brand-mark {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--green);
+  color: white;
+  font-size: 15px;
+  font-weight: 850;
+  letter-spacing: 0.05em;
+}
+
+.brand-mark.small {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.login-card .eyebrow {
+  margin-top: 28px;
+  color: #8193ad;
+}
+
+.login-card h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(1.8rem, 4vw, 2.2rem);
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+}
+
+.login-description {
+  margin: 12px 0 27px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+
+.login-card form {
+  display: flex;
+  flex-direction: column;
+}
+
+.login-card label {
+  margin: 0 0 8px;
+  color: #cbd5e1;
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.login-card input {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 19px;
+  padding: 10px 12px;
+  border: 1px solid #394960;
+  border-radius: 8px;
+  outline: none;
+  background: #101a2b;
+  color: white;
+  font-size: 0.88rem;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.login-card input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgb(67 135 245 / 15%);
+}
+
+.login-card input::placeholder {
+  color: #718096;
+}
+
+/* LOGIN BUTTON */
+
+.primary-button {
+  display: inline-flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--blue);
+  color: white;
+  font-size: 0.88rem;
+  font-weight: 650;
+  transition: background 0.18s ease;
+}
+
+.primary-button:hover {
+  background: var(--blue-hover);
+}
+
+/* LOGIN MESSAGES */
+
+.form-message {
+  min-height: 18px;
+  margin: -5px 0 14px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.error-message {
+  color: #ff8585;
+}
+
+#login-error:not(:empty) {
+  padding: 10px 12px;
+  border: 1px solid #713b46;
+  border-radius: 7px;
+  background: #3b2029;
+}
+
+/* LOGIN / REGISTRATION SWITCH */
+
+.login-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.text-button {
+  padding: 3px;
+  border: 0;
+  background: transparent;
+  color: #8db8ff;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.text-button:hover {
+  color: white;
+  text-decoration: underline;
+}
+
+/* ============================================================
+   WORKSPACE LAYOUT
+   ============================================================ */
+
+.workspace-layout {
+  min-height: 100vh;
+}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+
+.sidebar {
+  position: fixed;
+  z-index: 100;
+  inset: 0 auto 0 0;
+  display: flex;
+  width: 245px;
+  flex-direction: column;
+  padding: 27px 18px 20px;
+  border-right: 1px solid #202d40;
+  background: var(--sidebar);
+  color: white;
+  transition: width 0.25s ease, transform 0.25s ease;
+}
+
+/* SIDEBAR BRAND AND LOGO */
+
+.sidebar-brand {
+  display: flex;
+  min-width: 0;
+  min-height: 70px;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0 0 25px;
+  border-bottom: 1px solid #253147;
+}
+
+.workspace-logo {
+  display: block;
+  width: 130px;
+  height: 46px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+/* SIDEBAR NAVIGATION */
+
+.sidebar-nav {
+  flex: 1;
+  padding-top: 25px;
+}
+
+.nav-heading {
+  margin: 0 0 12px;
+  padding: 0 10px;
+  color: #718096;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+}
+
+.nav-heading:not(:first-child) {
+  margin-top: 29px;
+}
+
+.nav-link {
+  display: flex;
+  width: 100%;
+  min-height: 43px;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 4px;
+  padding: 10px 13px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #a8b5c7;
+  font-size: 0.87rem;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.nav-link:hover {
+  background: #1c2a3d;
+  color: white;
+}
+
+.nav-link.active {
+  background: #1d304b;
+  color: white;
+  font-weight: 650;
+  box-shadow: inset 3px 0 var(--blue);
+}
+
+.nav-icon {
+  display: inline-flex;
+  width: 20px;
+  flex: 0 0 20px;
+  align-items: center;
+  justify-content: center;
+  color: #a9b8cd;
+  font-size: 1.15rem;
+  text-align: center;
+}
+
+.nav-link.active .nav-icon {
+  color: #8db8ff;
+}
+
+.nav-text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+}
+
+/* SIDEBAR ACCOUNT */
+
+.sidebar-bottom {
+  padding-top: 20px;
+  border-top: 1px solid #253147;
+}
+
+.account-summary {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 15px;
+  padding: 0 4px;
+}
+
+.account-avatar {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #27466f;
+  color: white;
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+
+.account-details {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.account-details strong {
+  overflow: hidden;
+  color: #f3f4f6;
+  font-size: 0.8rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-details span {
+  overflow: hidden;
+  margin-top: 3px;
+  color: #8292a9;
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sign-out-button {
+  width: 100%;
+  min-height: 38px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: #a8b5c7;
+  font-size: 0.82rem;
+  text-align: left;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.sign-out-button:hover {
+  background: #1c2a3d;
+  color: white;
+}
+
+/* ============================================================
+   MAIN CONTENT
+   ============================================================ */
+
+.workspace-main {
+  width: calc(100% - 245px);
+  min-width: 0;
+  min-height: 100vh;
+  margin-left: 245px;
+  padding: 0 38px;
+  transition: width 0.25s ease, margin-left 0.25s ease;
+}
+
+/* ============================================================
+   TOP BAR
+   ============================================================ */
+
+.topbar {
+  display: flex;
+  min-height: 75px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  border-bottom: 1px solid #26344a;
+  background: transparent;
+}
+
+.topbar-left {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 19px;
+}
+
+.topbar .eyebrow {
+  margin-bottom: 4px;
+}
+
+.topbar h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+/* HAMBURGER BUTTON */
+
+.sidebar-toggle {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.sidebar-toggle span {
+  display: block;
+  width: 19px;
+  height: 2px;
+  flex: 0 0 2px;
+  border-radius: 2px;
+  background: #cbd5e1;
+  transition: background 0.2s ease;
+}
+
+.sidebar-toggle:hover {
+  background: #1d2a40;
+}
+
+.sidebar-toggle:hover span {
+  background: white;
+}
+
+/* BREADCRUMB */
+
+.breadcrumb {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #8292a9;
+  font-size: 0.82rem;
+}
+
+.breadcrumb a {
+  transition: color 0.18s ease;
+}
+
+.breadcrumb a:hover {
+  color: white;
+}
+
+.breadcrumb-current {
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+/* TOPBAR RIGHT */
+
+.topbar-right {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.workspace-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: #a9b8ce;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.workspace-indicator::before {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: var(--green);
+  content: "";
+}
+
+/* ============================================================
+   WELCOME SECTION
+   ============================================================ */
+
+.welcome-section {
+  position: relative;
+  display: flex;
+  min-height: 190px;
+  align-items: center;
+  overflow: hidden;
+  padding: 34px 38px;
+  margin: 29px 0 35px;
+  border: 1px solid #334a6a;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 88% 15%, rgb(67 135 245 / 24%), transparent 48%), linear-gradient(110deg, #172b47, #1c2941);
+}
+
+.welcome-section > div {
+  position: relative;
+  z-index: 1;
+}
+
+.welcome-section .eyebrow {
+  margin-bottom: 12px;
+  color: #a8c9ff;
+}
+
+.welcome-section h2 {
+  margin: 0;
+  color: #f3f6fc;
+  font-size: clamp(1.65rem, 3vw, 2.15rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.045em;
+}
+
+.welcome-section p:last-child {
+  max-width: 570px;
+  margin: 11px 0 0;
+  color: #a9b8ce;
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+/* ============================================================
+   APPLICATION SECTION
+   ============================================================ */
+
+.apps-section {
+  padding-bottom: 45px;
+}
+
+.section-heading {
+  margin-bottom: 20px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  color: #f3f4f6;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.section-heading p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.81rem;
+}
+
+/* APPLICATION GRID */
+
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* APPLICATION CARDS */
+
+.app-card {
+  display: flex;
+  min-width: 0;
+  min-height: 210px;
+  flex-direction: column;
+  padding: 21px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+a.app-card:hover {
+  transform: translateY(-3px);
+  border-color: #526783;
+  background: var(--surface-light);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 18%);
+}
+
+.app-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 19px;
+}
+
+/* APPLICATION ICONS */
+
+.app-icon {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.innopoll-icon {
+  background: #493020;
+  color: #ffad78;
+}
+
+.tracker-icon {
+  background: #243b61;
+  color: #8db8ff;
+}
+
+.respond-icon {
+  background: #392b59;
+  color: #c3a7ff;
+}
+
+.database-icon {
+  background: #194437;
+  color: #6bd9a9;
+}
+
+.app-arrow {
+  color: #8292a9;
+  font-size: 1.1rem;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+a.app-card:hover .app-arrow {
+  transform: translate(2px, -2px);
+  color: #a9c9ff;
+}
+
+/* APPLICATION CARD TEXT */
+
+.app-card h3 {
+  margin: 0;
+  color: #f1f5f9;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.app-card p {
+  flex: 1;
+  margin: 9px 0 17px;
+  color: #9aa8bb;
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+
+/* APPLICATION STATUS */
+
+.app-status {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 5px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.app-status.available {
+  background: #153c32;
+  color: #64d6a5;
+}
+
+.app-status.coming-soon {
+  background: #263449;
+  color: #9aa8bb;
+}
+
+/* UNAVAILABLE APPLICATIONS */
+
+.app-card.unavailable {
+  cursor: default;
+  background: #141f30;
+  opacity: 0.8;
+}
+
+.app-card.unavailable:hover {
+  transform: none;
+  border-color: var(--line);
+  background: #141f30;
+  box-shadow: none;
+}
+
+/* ADD APPLICATION CARD */
+
+.add-app-card {
+  border-style: dashed;
+  background: transparent;
+}
+
+.add-app-card:hover {
+  border-color: #526783;
+  background: rgb(29 42 64 / 45%);
+}
+
+.add-app-symbol {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 19px;
+  border: 1px dashed #526781;
+  border-radius: 10px;
+  color: #9aa8bb;
+  font-size: 1.5rem;
+  font-weight: 300;
+}
+
+.add-app-card h3 {
+  color: #dce3ec;
+}
+
+.add-app-card p {
+  color: #8292a9;
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+
+.workspace-footer {
+  padding: 19px 0 24px;
+  border-top: 1px solid #26344a;
+  color: #718096;
+  font-size: 0.72rem;
+}
+
+/* ============================================================
+   COLLAPSIBLE SIDEBAR — DESKTOP
+   ============================================================ */
+
+@media (min-width: 651px) {
+  .workspace-layout.sidebar-collapsed .sidebar {
+    width: 76px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .workspace-layout.sidebar-collapsed .sidebar-brand {
+    justify-content: center;
+    gap: 0;
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .workspace-layout.sidebar-collapsed .workspace-logo {
+    width: 46px;
+    height: 46px;
+  }
+
+  .workspace-layout.sidebar-collapsed .nav-heading,
+  .workspace-layout.sidebar-collapsed .nav-text,
+  .workspace-layout.sidebar-collapsed .account-details {
+    display: none;
+  }
+
+  .workspace-layout.sidebar-collapsed .nav-link {
+    justify-content: center;
+    gap: 0;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .workspace-layout.sidebar-collapsed .nav-icon {
+    width: 24px;
+    flex-basis: 24px;
+  }
+
+  .workspace-layout.sidebar-collapsed .account-summary {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .workspace-layout.sidebar-collapsed .sign-out-button {
+    overflow: hidden;
+    padding-right: 4px;
+    padding-left: 4px;
+    font-size: 0;
+    text-align: center;
+  }
+
+  .workspace-layout.sidebar-collapsed .sign-out-button::after {
+    font-size: 0.85rem;
+    content: "↪";
+  }
+
+  .workspace-layout.sidebar-collapsed .workspace-main {
+    width: calc(100% - 76px);
+    margin-left: 76px;
+  }
+}
+
+/* ============================================================
+   RESPONSIVE — TABLET
+   ============================================================ */
+
+@media (max-width: 1150px) {
+  .workspace-main {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .app-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .welcome-section {
+    padding: 30px;
+  }
+}
+
+/* ============================================================
+   RESPONSIVE — MOBILE
+   ============================================================ */
+
+@media (max-width: 650px) {
+  .sidebar {
+    position: fixed;
+    z-index: 200;
+    inset: 0 auto 0 0;
+    width: min(285px, 85vw);
+    min-height: 100vh;
+    padding: 22px 18px;
+    border-right: 1px solid #253147;
+    border-bottom: 0;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .workspace-layout.sidebar-open .sidebar {
+    transform: translateX(0);
+  }
+
+  .sidebar-brand {
+    justify-content: center;
+    padding: 0 0 18px;
+  }
+
+  .workspace-logo {
+    width: 130px;
+    height: 46px;
+  }
+
+  .sidebar-nav {
+    display: block;
+    overflow-y: auto;
+    padding-top: 20px;
+  }
+
+  .nav-heading {
+    display: block;
+  }
+
+  .nav-link {
+    width: 100%;
+    min-height: 43px;
+    margin-bottom: 4px;
+    padding: 10px 13px;
+    font-size: 0.87rem;
+  }
+
+  .nav-icon {
+    width: 20px;
+    flex-basis: 20px;
+    font-size: 1.15rem;
+  }
+
+  .nav-text {
+    display: inline;
+  }
+
+  .sidebar-bottom {
+    display: block;
+    padding-top: 20px;
+  }
+
+  .account-summary {
+    min-width: 0;
+    margin-bottom: 15px;
+    padding: 0 4px;
+  }
+
+  .account-details {
+    display: flex;
+  }
+
+  .sign-out-button {
+    width: 100%;
+    min-height: 38px;
+    text-align: left;
+  }
+
+  .workspace-layout.sidebar-open::after {
+    position: fixed;
+    z-index: 150;
+    inset: 0;
+    background: rgb(0 0 0 / 55%);
+    content: "";
+  }
+
+  .workspace-main {
+    width: 100%;
+    margin-left: 0;
+    padding: 0 16px;
+  }
+
+  .topbar {
+    min-height: 65px;
+  }
+
+  .topbar-left {
+    gap: 10px;
+  }
+
+  .breadcrumb {
+    gap: 6px;
+    font-size: 0.75rem;
+  }
+
+  .workspace-indicator {
+    font-size: 0.7rem;
+  }
+
+  .sidebar-toggle {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+
+  .welcome-section {
+    min-height: 160px;
+    padding: 25px 22px;
+    margin: 20px 0 27px;
+  }
+
+  .welcome-section h2 {
+    font-size: 1.55rem;
+  }
+
+  .app-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .app-card {
+    min-height: 185px;
+    padding: 19px;
+  }
+
+  .apps-section {
+    padding-bottom: 30px;
+  }
+}
+
+/* ============================================================
+   RESPONSIVE — SMALL MOBILE
+   ============================================================ */
+
+@media (max-width: 420px) {
+  .login-card {
+    padding: 29px 23px;
+  }
+
+  .login-page {
+    padding: 17px;
+  }
+
+  .workspace-main {
+    padding-right: 13px;
+    padding-left: 13px;
+  }
+
+  .topbar {
+    gap: 8px;
+  }
+
+  .topbar-left {
+    gap: 8px;
+  }
+
+  .breadcrumb {
+    gap: 5px;
+    font-size: 0.7rem;
+  }
+
+  .workspace-indicator {
+    gap: 6px;
+    font-size: 0.65rem;
+  }
+
+  .welcome-section {
+    padding: 22px 18px;
+  }
+
+  .welcome-section h2 {
+    font-size: 1.4rem;
+  }
+
+  .sidebar {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+}
+
+/* ============================================================
+   ACCESSIBILITY
+   ============================================================ */
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #8db8ff;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
