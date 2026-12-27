@@ -1,6 +1,6 @@
 
 /* ============================================================
-   FILE: participant-site/participant.js
+   FILE: participant/participant.js
    INNOPOLL - Dynamic Participant Survey
    ============================================================ */
 
@@ -28,7 +28,6 @@ let currentQuestion = 0;
 let sessionId = null;
 let browserToken = null;
 let participantId = null;
-let participantCode = null;
 let isCompleted = false;
 
 let questions = [];
@@ -202,7 +201,6 @@ async function startOrResumeParticipant() {
   }
 
   participantId = participant.participant_id;
-  participantCode = participant.participant_code;
 
   isCompleted = Boolean(participant.completed_at);
 }

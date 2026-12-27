@@ -1,21 +1,60 @@
 
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "routes": [
+  "redirects": [
     {
-      "src": "^/$",
-      "dest": "/participant-site/index.html"
+      "source": "/innopoll/facilitator",
+      "destination": "/innopoll/facilitator/",
+      "permanent": true
     },
     {
-      "src": "^/facilitator$",
-      "status": 308,
-      "headers": {
-        "Location": "/facilitator/"
-      }
+      "source": "/innopoll/participant",
+      "destination": "/innopoll/participant/",
+      "permanent": true
     },
     {
-      "src": "^/facilitator/(.*)$",
-      "dest": "/facilitator-site/$1"
+      "source": "/facilitator",
+      "destination": "/facilitator/",
+      "permanent": true
+    },
+    {
+      "source": "/participant-site",
+      "destination": "/participant-site/",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/innopoll/facilitator/",
+      "destination": "/INNOPOLL/facilitator/index.html"
+    },
+    {
+      "source": "/innopoll/facilitator/:path*",
+      "destination": "/INNOPOLL/facilitator/:path*"
+    },
+    {
+      "source": "/innopoll/participant/",
+      "destination": "/INNOPOLL/participant/index.html"
+    },
+    {
+      "source": "/innopoll/participant/:path*",
+      "destination": "/INNOPOLL/participant/:path*"
+    },
+    {
+      "source": "/facilitator/",
+      "destination": "/INNOPOLL/facilitator/index.html"
+    },
+    {
+      "source": "/facilitator/:path*",
+      "destination": "/INNOPOLL/facilitator/:path*"
+    },
+    {
+      "source": "/participant-site/",
+      "destination": "/INNOPOLL/participant/index.html"
+    },
+    {
+      "source": "/participant-site/:path*",
+      "destination": "/INNOPOLL/participant/:path*"
     }
   ]
 }

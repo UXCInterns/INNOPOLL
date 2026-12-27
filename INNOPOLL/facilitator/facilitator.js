@@ -1,7 +1,6 @@
-
 /* =========================================================
    INNOPOLL FACILITATOR DASHBOARD
-   FILE: facilitator-site/facilitator.js
+   FILE: facilitator/facilitator.js
    ========================================================= */
 
 const { createClient } = window.supabase;
@@ -9,6 +8,9 @@ const config = window.INNOPOLL_CONFIG;
 const db = createClient(config.SUPABASE_URL, config.SUPABASE_PUBLISHABLE_KEY);
 
 const $ = (id) => document.getElementById(id);
+
+const appScreen = $("app-screen");
+const sidebarToggle = $("sidebar-toggle");
 
 let currentUser = null;
 let sessions = [];
@@ -406,11 +408,91 @@ const industryFilterControl = setupIndustryCombobox(
   true
 );
 
-function showPage(pageId, breadcrumb) {
+function showPage(pageId, pageTitle = "Sessions") {
   pages.forEach((id) => $(id).classList.add("hidden"));
+
   $(pageId).classList.remove("hidden");
-  $("breadcrumb-current").textContent = breadcrumb || "Sessions";
-  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  const breadcrumb = $("breadcrumb-current");
+
+  if (breadcrumb) {
+    breadcrumb.textContent = pageTitle;
+  }
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+  closeMobileSidebar();
+}
+
+// =========================================================
+// SIDEBAR NAVIGATION
+// =========================================================
+
+function isMobileLayout() {
+  return window.matchMedia("(max-width: 650px)").matches;
+}
+
+function updateSidebarButton() {
+  if (!sidebarToggle || !appScreen) return;
+
+  const isOpen = isMobileLayout()
+    ? appScreen.classList.contains("sidebar-open")
+    : !appScreen.classList.contains("sidebar-collapsed");
+
+  const label = isOpen ? "Collapse sidebar" : "Expand sidebar";
+
+  sidebarToggle.setAttribute("aria-expanded", String(isOpen));
+  sidebarToggle.setAttribute("aria-label", label);
+  sidebarToggle.setAttribute("title", label);
+}
+
+function toggleSidebar() {
+  if (!appScreen) return;
+
+  if (isMobileLayout()) {
+    appScreen.classList.toggle("sidebar-open");
+  } else {
+    appScreen.classList.toggle("sidebar-collapsed");
+  }
+
+  updateSidebarButton();
+}
+
+function closeMobileSidebar() {
+  if (!appScreen || !isMobileLayout()) return;
+
+  appScreen.classList.remove("sidebar-open");
+  updateSidebarButton();
+}
+
+if (sidebarToggle) {
+  sidebarToggle.addEventListener("click", toggleSidebar);
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closeMobileSidebar();
+  }
+});
+
+window.addEventListener("resize", () => {
+  if (!appScreen) return;
+
+  appScreen.classList.remove("sidebar-open");
+  updateSidebarButton();
+});
+
+if (appScreen) {
+  appScreen.addEventListener("click", (event) => {
+    if (!isMobileLayout()) return;
+
+    if (event.target.closest(".nav-link")) {
+      closeMobileSidebar();
+    }
+  });
 }
 
 function showDashboard() {
@@ -436,9 +518,12 @@ function showApp(user) {
 
   $("account-name").textContent = name;
   $("signed-in-label").textContent = "Facilitator account";
+
   $("account-avatar").innerHTML = image
     ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(name)}" referrerpolicy="no-referrer">`
     : escapeHTML(getInitials(name));
+
+  updateSidebarButton();
 
   showPage("sessions-page", "Sessions");
   loadSessions();
@@ -461,7 +546,6 @@ async function getUser() {
   if (error) return null;
   return data.user;
 }
-
 
 // =========================================================
 // AUTHENTICATION
@@ -613,12 +697,11 @@ $("sign-out-button").addEventListener("click", async () => {
   showLogin();
 });
 
-// Existing dashboard navigation
-$("home-brand").addEventListener("click", (event) => {
-  event.preventDefault();
-  showDashboard();
-});
+// =========================================================
+// DASHBOARD NAVIGATION
+// =========================================================
 
+// Return to the INNOPOLL sessions dashboard.
 $("nav-sessions").addEventListener("click", showDashboard);
 
 // Keep the interface in sync with Supabase authentication
@@ -692,19 +775,6 @@ async function loadSessions() {
   }
 
   await renderSessions();
-}
-
-async function loadGlobalSessionCount() {
-  const metric = $("total-sessions");
-  const { data, error } = await db.rpc("get_total_sessions_count");
-
-  if (error) {
-    console.error("Unable to load global session count:", error);
-    metric.textContent = "—";
-    return;
-  }
-
-  metric.textContent = data ?? 0;
 }
 
 async function renderSessions() {
@@ -2103,33 +2173,6 @@ $("participant-search").addEventListener("input", () => {
 $("participant-filter").addEventListener("change", () => {
   renderParticipants(currentParticipants, currentParticipantAnswerCounts);
 });
-
-// =========================================================
-// SESSION CLOSE / REOPEN
-// =========================================================
-
-async function toggleSessionStatus(session) {
-  const nextState = !session.is_active;
-
-  const { data, error } = await db.from("sessions")
-    .update({ is_active: nextState })
-    .eq("id", session.id)
-    .select()
-    .single();
-
-  if (error) {
-    alert("Unable to update the session status.");
-    console.error(error);
-    return;
-  }
-
-  currentSession = data;
-  await loadSessions();
-
-  if ($("analytics-page") && !$("analytics-page").classList.contains("hidden")) {
-    await openAnalytics(data);
-  }
-}
 
 // =========================================================
 // INITIALISE
